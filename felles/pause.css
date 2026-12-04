@@ -1,0 +1,47 @@
+/* Felles utseende for alle spill.
+   IDE     Malte felt i skolegården: asfaltgrønt dekke, hvite linjer, sterke flater
+   FIGUR   Spillbrikkene. Hver spiller har sin egen farge
+   SKRIFT  Passion One (titler) + Figtree (tekst) */
+@font-face{font-family:"Passion One";font-weight:700;font-display:swap;src:url(fonter/PassionOne.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:400 800;font-display:swap;src:url(fonter/Figtree.woff2) format("woff2")}
+
+:root{
+  color-scheme:light;
+  --dekke:#14594a;
+  --linje:#fff;
+  --blekk:#10241f;
+  --gul:#ffd23f;
+  --papir:#fff;
+  --kant:#10241f;
+  --tittel:"Passion One",Impact,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--dekke);color:var(--linje);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--tittel);font-weight:700;line-height:1;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(44px,7vw,72px)}
+h2{font-size:32px}
+h1:focus{outline:none}
+img,svg{display:block;max-width:100%}
+.side{max-width:1180px;margin:auto;padding:20px max(16px,4vw) 48px}
+
+.knapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:3px solid var(--kant);border-radius:10px;background:var(--papir);color:var(--blekk);font:700 17px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none;touch-action:manipulation}
+.knapp:hover{background:#eef4f1}
+.knapp:active{transform:translateY(2px)}
+.knapp.stor{width:100%;min-height:64px;background:var(--blekk);color:#fff;font-size:20px}
+.knapp.stor:hover{background:#1f3d35}
+.knapp:disabled{opacity:.6;cursor:not-allowed}
+:focus-visible{outline:4px solid #2a7de1;outline-offset:3px}
+
+.tilbake{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:4px}
+
+/* Spillerlisten, lages av Pause.spillerliste() */
+.spillere{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.spillere li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;background:#fff;color:var(--blekk);border:3px solid var(--kant)}
+.spillere svg{width:26px;flex:none}
+.spillere input{flex:1;width:0;min-height:44px;border:0;border-bottom:2px solid #8fa39c;background:none;color:inherit;font:700 17px Figtree,system-ui,sans-serif}
+.spillere button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.spillere button:hover{background:#e3ebe8}
+.spillere button:disabled{opacity:.3;cursor:not-allowed}
+.spillere+.knapp{margin-top:10px}

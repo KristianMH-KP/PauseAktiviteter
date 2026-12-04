@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nytt spill</title>
+<link rel="stylesheet" href="../../felles/pause.css">
+</head>
+<body>
+<main class="side">
+  <a class="tilbake" href="../../index.html">Alle spill</a>
+  <h1>Nytt spill</h1>
+  <p id="svar">Trykk på knappen for å trekke en spiller.</p>
+  <button class="knapp" id="trekk">Trekk en spiller</button>
+</main>
+<script src="../../felles/pause.js"></script>
+<script>
+document.getElementById('trekk').onclick = () => {
+  document.getElementById('svar').textContent = Pause.trekk(Pause.spillere()).navn + ' ble trukket!';
+};
+</script>
+</body>
+</html>
