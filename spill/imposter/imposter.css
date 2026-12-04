@@ -1,39 +1,38 @@
 /* Den hemmelige boka. Lukket ligger den midt på skjermen, åpen fyller den hele bredden.
    Sidene ser like ut for alle, så ingen kan se på avstand hvem som er imposter. */
 .bokplass{position:relative;margin-inline:-8px;padding-block:24px;perspective:1600px}
-.bok{position:relative;aspect-ratio:4/3;transform:translateX(-25%) scale(1.16);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.bok{position:relative;aspect-ratio:4/3;transform:translateX(-25%) scale(1.16);transform-style:preserve-3d;transition:transform .7s var(--myk)}
 .hoyre,.perm{position:absolute;top:0;bottom:0;right:0;width:50%}
-.perm{transform-origin:0 50%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.perm{transform-origin:0 50%;transform-style:preserve-3d;transition:transform .7s var(--myk)}
 .utside,.venstre{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 
-.bokside{display:grid;align-content:center;justify-items:center;gap:10px;padding:14px 6px;border:4px solid var(--blekk);font-weight:700;font-size:16px;line-height:1.25;text-align:center;box-shadow:0 5px 0 #fff,0 9px 0 var(--blekk)}
-.bokside strong{font:700 34px/1 var(--tittel);font-size:min(46px,calc(min(230px,50vw - 34px)/(var(--l)*.5)));overflow-wrap:normal}
+.bokside{display:grid;align-content:center;justify-items:center;gap:10px;padding:14px 8px;background:var(--tekst);color:var(--natt);box-shadow:0 8px 0 var(--mauve);font-size:15px;font-weight:600;line-height:1.3;text-align:center}
+/* --l er lengden på det lengste ordet, så skriften krymper til det får plass */
+.bokside strong{font-size:min(38px,calc(min(230px,50vw - 34px)/(var(--l)*.6)));font-weight:800;line-height:1.05;letter-spacing:-.03em}
 .bokside svg{height:84px}
-.hoyre{border-radius:0 12px 12px 0;border-left-width:2px;background:linear-gradient(90deg,#d5deda,#fff 14%)}
-.venstre{transform:rotateY(180deg);border-radius:12px 0 0 12px;border-right-width:2px;background:linear-gradient(270deg,#d5deda,#fff 14%)}
+.hoyre{background:linear-gradient(90deg,var(--rosa),var(--tekst) 7%)}
+.venstre{background:linear-gradient(270deg,var(--rosa),var(--tekst) 7%);transform:rotateY(180deg)}
 
 /* Permen har spillerens farge, med bokrygg og navnelapp */
-.utside{display:grid;align-content:center;padding:14px 14px 14px 30px;border:4px solid var(--blekk);border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#10241f55 16px,#10241f 16px,#10241f 19px,#0000 19px) var(--farge)}
-.etikett{display:grid;justify-items:center;gap:8px;padding:12px 6px;border:3px solid var(--blekk);border-radius:8px;background:#fff;font-weight:700;font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.utside{display:grid;align-content:center;padding:14px 14px 14px 30px;background:linear-gradient(90deg,#2f2a4466 16px,#0000 16px) var(--farge);box-shadow:0 8px 0 var(--tekst)}
+.etikett{display:grid;justify-items:center;gap:8px;padding:16px 6px;background:var(--tekst);color:var(--natt);font-size:14px;font-weight:500;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .etikett svg{height:76px}
-.etikett b{font:700 24px/1 var(--tittel)}
+.etikett b{font-size:19px;font-weight:800}
 
 .apen .bok{transform:none}
 .apen .perm{transform:rotateY(-180deg)}
-.bokknapp{position:absolute;inset:0;z-index:1;width:100%;border:0;border-radius:16px;background:none;cursor:pointer;touch-action:manipulation}
-@media(prefers-reduced-motion:reduce){.bok,.perm{transition:none}}
-.etikett,.bokside{color:var(--blekk)}
+.bokknapp{position:absolute;inset:0;z-index:1;width:100%;border:0;background:none}
 
 /* Egne ord og konto */
-.egne{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;margin-top:36px;padding-top:28px;border-top:3px solid #8b9391}
+.egne{display:grid;grid-template-columns:1fr 1fr;gap:32px 56px;margin-top:40px;padding-top:32px;border-top:2px solid var(--mauve)}
 .egne h2{margin-bottom:8px}
-.egne form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.egne label{font-weight:700}
-.egne input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:3px solid var(--kant);border-radius:10px;background:#fff;color:var(--blekk);font:700 17px Figtree,system-ui,sans-serif}
-.egne ul{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
-.egne li{display:flex;align-items:center;gap:4px;max-width:100%;padding-left:14px;border-radius:10px;background:#fff;color:var(--blekk);font-weight:700;overflow-wrap:anywhere}
-.egne li small{font-weight:500;font-size:15px}
-.egne li button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer}
-.egne .feil{margin-top:10px;font-weight:700;color:#ffb3a6}
-@media(max-width:640px){.egne{grid-template-columns:1fr}}
+.egne form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.egne label{color:var(--rosa);font-weight:600}
+.egne input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:0;border-radius:0;background:var(--tekst);color:var(--natt)}
 .egne p+.knapp{margin-top:12px}
+.egne ul{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.egne li{display:flex;align-items:center;max-width:100%;padding-left:14px;background:var(--dyp);font-weight:600;overflow-wrap:anywhere}
+.egne li small{color:var(--rosa);font-size:15px;font-weight:500}
+.egne li button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--rosa);font-size:22px;line-height:1}
+.egne .feil{margin-top:12px;font-weight:700}
+@media(max-width:640px){.egne{grid-template-columns:1fr}}

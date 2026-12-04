@@ -4,56 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Spill du kan spille med vennene dine i pausen. Alt dere trenger er én telefon.">
-<meta name="theme-color" content="#191a1a">
+<meta name="theme-color" content="#2f2a44">
 <title>Pauseaktiviteter</title>
 <link rel="icon" href="spill/imposter/ikon.svg">
 <link rel="stylesheet" href="felles/pause.css">
 <style>
-/* Øverst: spillet som er valgt, på en bane i spillets farge. Under: alle spillene å velge mellom. */
-.bane{overflow:hidden;background:var(--flate);color:var(--blekk);border-bottom:8px solid #fff;transition:background .25s}
-.bane .side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;padding-block:20px 0}
-.merke{grid-column:1/-1;font-size:28px}
-.om{display:grid;gap:14px;align-content:center;justify-items:start;padding-block:24px 36px}
-.om h2{font-size:clamp(56px,8vw,104px);line-height:.9}
-.om p{font-size:19px;max-width:32ch}
-.om .fakta{font-weight:700}
-.om .knapp{width:min(100%,320px)}
+/* Øverst: spillet som er valgt, foran en solnedgang i paletten. Under: alle spillene å velge mellom. */
+.bane{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 40px;padding-bottom:0}
+.merke{grid-column:1/-1;font-size:20px;color:var(--rosa)}
+.om{display:grid;gap:16px;align-content:center;justify-items:start;padding-block:32px 48px}
+.om h2{font-size:clamp(48px,7vw,84px);line-height:.95;letter-spacing:-.045em}
+.om p{max-width:34ch;font-size:19px}
+.om .fakta{color:var(--rosa);font-size:17px}
+.om .knapp{width:min(100%,280px);margin-top:8px}
 .figur{position:relative;align-self:end;display:grid;justify-items:center}
-/* Halvsirkelen som er malt på bakken bak brikkene */
-.figur::before{content:"";position:absolute;left:50%;bottom:-8px;width:100%;aspect-ratio:2/1;transform:translateX(-50%);border:8px solid #fff;border-bottom:0;border-radius:999px 999px 0 0}
-.figur img{position:relative;width:84%;height:auto;margin-bottom:-4px}
+.figur::before{content:"";position:absolute;left:50%;bottom:0;width:100%;aspect-ratio:2/1;transform:translateX(-50%);border-radius:999px 999px 0 0;background:radial-gradient(circle farthest-side at 50% 100%,var(--mauve) 45%,var(--plomme) 45.3% 72%,var(--dyp) 72.3%)}
+.figur img{position:relative;width:78%;height:auto}
 .hopp{animation:hopp .35s ease-out}
-@keyframes hopp{from{transform:translateY(24px)}60%{transform:translateY(-10px)}}
+@keyframes hopp{from{transform:translateY(20px)}60%{transform:translateY(-8px)}}
 
-.rad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
-.velger{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:40px}
-.velger button{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:14px;padding:14px 16px;border:0;border-radius:14px;color:var(--blekk);font:700 28px/1 var(--tittel);text-align:left;cursor:pointer;touch-action:manipulation}
-.velger img{transition:transform .15s}
-.velger button:hover img{transform:translateY(-4px)}
-.velger small{display:block;margin-top:6px;font:700 15px/1.2 Figtree,system-ui,sans-serif}
-.velger [aria-pressed=true]{box-shadow:0 0 0 4px var(--dekke),0 0 0 9px #fff}
-.med p{margin:4px 0 14px}
+.valgside{border-top:2px solid var(--mauve)}
+.rad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px}
+.velger{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:48px}
+.velger button{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:16px;padding:16px;border:0;background:var(--dyp);font-size:20px;font-weight:700;line-height:1.15;text-align:left;transition:transform .3s var(--myk),box-shadow .3s var(--myk)}
+.velger small{display:block;margin-top:4px;color:var(--rosa);font-size:15px;font-weight:500}
+.velger [aria-pressed=true]{background:var(--plomme);box-shadow:inset 0 -4px 0 var(--rosa)}
+@media(hover:hover){.velger [aria-pressed=false]:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--mauve)}}
+.med p{margin:6px 0 16px;color:var(--rosa)}
 @media(max-width:900px){
   .velger{grid-template-columns:repeat(3,1fr)}
   .velger button{grid-template-columns:1fr;align-content:space-between;text-align:center}
 }
 @media(max-width:700px){
-  .bane .side{grid-template-columns:minmax(0,1fr);padding-top:14px}
-  .merke{font-size:24px}
-  .om{gap:10px;padding-block:16px 44px}
+  .bane{grid-template-columns:minmax(0,1fr);padding-top:16px}
+  .om{gap:10px;padding-block:20px 56px}
   .om p{font-size:17px}
   .om .knapp{width:100%}
-  .figur img{width:min(70%,290px)}
-  .figur::before{width:min(86%,350px)}
-  .velger button{gap:8px;padding:12px 6px;font-size:20px}
+  .figur img{width:min(66%,260px)}
+  .figur::before{width:min(88%,340px)}
+  .velger{gap:8px}
+  .velger button{gap:10px;padding:14px 6px;font-size:16px}
   .velger small{display:none}
 }
-@media(prefers-reduced-motion:reduce){.bane,.velger img{transition:none}.hopp{animation:none}}
 </style>
 </head>
 <body>
 <main>
-  <section class="bane" id="bane"><div class="side">
+  <section class="bane side">
     <h1 class="merke">Pauseaktiviteter</h1>
     <div class="om" aria-live="polite">
       <h2 id="navn"></h2>
@@ -62,8 +59,8 @@
       <a class="knapp stor" id="spill">Spill</a>
     </div>
     <div class="figur"><img id="figur" alt="" width="240" height="126"></div>
-  </div></section>
-  <div class="side">
+  </section>
+  <div class="valgside"><div class="side">
     <div class="rad"><h2>Velg spill</h2><button class="knapp" id="trekk">Trekk et spill</button></div>
     <div class="velger" id="velger"></div>
     <section class="med">
@@ -71,7 +68,7 @@
       <p>Navnene følger med inn i alle spillene.</p>
       <div id="spillere"></div>
     </section>
-  </div>
+  </div></div>
 </main>
 <script src="felles/pause.js"></script>
 <script src="spill/liste.js"></script>
@@ -81,12 +78,11 @@
   const antall = s => `${s.min}–${s.maks} spillere`;
   let valgt = SPILL.find(s => s.id === Pause.lager.hent('valgt')) || SPILL[0];
 
-  $('velger').innerHTML = SPILL.map(s => `<button data-id="${s.id}" style="background:${s.farge}">
+  $('velger').innerHTML = SPILL.map(s => `<button data-id="${s.id}">
     <img src="spill/${s.id}/ikon.svg" alt=""><span>${s.navn}<small>${antall(s)}</small></span></button>`).join('');
 
   function vis() {
     const mangler = valgt.min - Pause.spillere().length;
-    $('bane').style.setProperty('--flate', valgt.farge);
     $('navn').textContent = valgt.navn;
     $('tekst').textContent = valgt.tekst;
     $('fakta').textContent = mangler > 0 ? `Dere må være minst ${valgt.min}. Legg til ${mangler} til.` : `${antall(valgt)}, ${valgt.tid}`;

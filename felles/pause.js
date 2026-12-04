@@ -27,16 +27,16 @@ const Pause = (() => {
   }
 
   // Spillbrikken. forkledd: true gir briller og bart.
-  const FARGER = ['#f4553d', '#2a7de1', '#ffc21a', '#23a566', '#ff8fc0', '#7a4fd0',
-    '#ff8a1f', '#5cc8ee', '#8a5a36', '#b8d732', '#8d99a3', '#b3133f'];
+  const FARGER = ['#e8bfd1', '#a76d99', '#b3a6d9', '#d9a0d0', '#8f7fb8', '#d09bbb',
+    '#8f6299', '#d8cdee', '#c27fa0', '#a08bb0', '#f3d6e2', '#7d72b0'];
   function brikke(farge, { forkledd = false } = {}) {
     const ansikt = forkledd
-      ? `<path d="M31 28c5 0 7 9 1 9s-6-9-1-9z" fill="#ffd9bd" stroke="#10241f" stroke-width="2"/>
-         <g fill="#fff" stroke="#10241f" stroke-width="3"><circle cx="22" cy="25" r="7"/><circle cx="41" cy="25" r="7"/></g>
-         <path d="M29 25h5" stroke="#10241f" stroke-width="3"/><circle cx="24" cy="25" r="2.5"/><circle cx="43" cy="25" r="2.5"/>
+      ? `<path d="M31 28c5 0 7 9 1 9s-6-9-1-9z" fill="#a76d99" stroke="#2f2a44" stroke-width="2"/>
+         <g fill="#fff" stroke="#2f2a44" stroke-width="3"><circle cx="22" cy="25" r="7"/><circle cx="41" cy="25" r="7"/></g>
+         <path d="M29 25h5" stroke="#2f2a44" stroke-width="3"/><circle cx="24" cy="25" r="2.5"/><circle cx="43" cy="25" r="2.5"/>
          <path d="M32 38c-4-4-9-2-14 2 4 3 11 4 14 1 3 3 10 2 14-1-5-4-10-6-14-2z"/>`
       : '<circle cx="24" cy="26" r="3"/><circle cx="39" cy="26" r="3"/>';
-    return `<svg viewBox="0 0 64 96" fill="#10241f" aria-hidden="true"><g stroke="#10241f" stroke-width="4" stroke-linejoin="round" fill="${farge}">
+    return `<svg viewBox="0 0 64 96" fill="#2f2a44" aria-hidden="true"><g stroke="#2f2a44" stroke-width="3" stroke-linejoin="round" fill="${farge}">
       <path d="M6 92c0-9 7-13 11-23 3-8 5-16 5-24h20c0 8 2 16 5 24 4 10 11 14 11 23z"/><circle cx="32" cy="27" r="23"/></g>${ansikt}</svg>`;
   }
 
@@ -51,6 +51,8 @@ const Pause = (() => {
     liste = [];
     for (let i = 0; i < 4; i++) liste.push(nySpiller(liste));
   }
+  // Bytter ut farger som ikke lenger finnes i paletten.
+  for (const s of liste) if (!FARGER.includes(s.farge)) s.farge = nySpiller(liste).farge;
   const lagre = () => lager.sett('spillere', liste);
   lagre();
 
@@ -60,25 +62,37 @@ const Pause = (() => {
       el.innerHTML = `<ul class="spillere">${liste.map((s, i) => `<li>${brikke(s.farge)}
         <input id="spiller-${i}" data-i="${i}" maxlength="16" autocomplete="off" aria-label="Navn på spiller ${i + 1}" value="${trygg(s.navn)}">
         <button type="button" data-fjern="${i}" aria-label="Fjern ${trygg(s.navn)}" ${liste.length < 2 ? 'disabled' : ''}>×</button></li>`).join('')}</ul>
-        <button type="button" class="knapp" data-ny ${liste.length >= maks ? 'disabled' : ''}>Legg til spiller</button>`;
+        <form class="navnefelt"><div class="navnefelt-skygge"></div>
+          <button aria-label="Legg til spiller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
+          <input id="ny-spiller" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="Navn på ny spiller" placeholder="${liste.length < maks ? 'Skriv navn' : 'Fullt'}"></form>`;
     };
     // Vent til trykket er ferdig, ellers mister feltet markeringen igjen.
     el.addEventListener('focusin', e => { if (e.target.matches('input')) setTimeout(() => e.target.select()); });
-    el.oninput = e => { liste[e.target.dataset.i].navn = e.target.value; lagre(); };
+    el.oninput = e => { if (!e.target.dataset.i) return; liste[e.target.dataset.i].navn = e.target.value; lagre(); };
     el.onchange = e => { // tomt navn får et standardnavn
+      if (!e.target.dataset.i) return;
       const s = liste[e.target.dataset.i];
       s.navn = s.navn.trim() || nySpiller(liste).navn;
       e.target.value = s.navn;
       lagre();
     };
-    el.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); };
+    el.onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.i) e.target.blur(); };
     el.onclick = e => {
-      const knapp = e.target.closest('button');
+      const knapp = e.target.closest('[data-fjern]');
       if (!knapp) return;
-      const ny = 'ny' in knapp.dataset;
-      if (ny) liste.push(nySpiller(liste)); else liste.splice(knapp.dataset.fjern, 1);
+      liste.splice(knapp.dataset.fjern, 1);
       lagre(); tegn(); vedEndring();
-      if (ny) { const felt = el.querySelector('li:last-child input'); felt.focus(); felt.select(); }
+    };
+    el.onsubmit = e => {
+      e.preventDefault();
+      const navn = el.querySelector('#ny-spiller').value.trim();
+      // Et nytt navn tar først plassen til "Spiller 1" og de andre som ikke har fått navn.
+      const ledig = navn && liste.find(s => /^Spiller [0-9]+$/.test(s.navn));
+      if (ledig) ledig.navn = navn;
+      else if (liste.length < maks) liste.push({ ...nySpiller(liste), ...(navn && { navn }) });
+      else return;
+      lagre(); tegn(); vedEndring();
+      el.querySelector('#ny-spiller').focus(); // klar for neste navn
     };
     tegn();
   }

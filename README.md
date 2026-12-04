@@ -15,7 +15,7 @@ Det er ingenting å installere eller bygge. Du kan også åpne `index.html` rett
 ## Lag et nytt spill
 
 1. Kopier `spill/_mal` og gi kopien et navn, for eksempel `spill/quiz`.
-2. Bytt ut `ikon.svg`, velg farge på `<body>` og lag spillet i `index.html`.
+2. Bytt ut `ikon.svg` og lag spillet i `index.html`.
 3. Legg til en linje i `spill/liste.js`. Da dukker spillet opp på forsiden.
 
 Dette får du fra `felles/pause.js`:

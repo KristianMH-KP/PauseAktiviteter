@@ -1,119 +1,121 @@
 /* Felles utseende for alle spill.
-   IDE     Mørkt rutenett med hvite linjer og sterke flater. Hvert spill har sin farge
-   FIGUR   Spillbrikkene. Hver spiller har sin egen farge
-   SKRIFT  Passion One (titler) + Figtree (tekst) */
-@font-face{font-family:"Passion One";font-weight:700;font-display:swap;src:url(fonter/PassionOne.woff2) format("woff2")}
+   Fem farger, én skrift og rette kanter. Det man kan trykke på, løfter seg med en hard skygge. */
 @font-face{font-family:Figtree;font-weight:400 800;font-display:swap;src:url(fonter/Figtree.woff2) format("woff2")}
 
 :root{
-  color-scheme:light;
-  --dekke:#191a1a;
-  --linje:#fff;
-  --blekk:#10241f;
-  --flate:#ffd23f;
-  --papir:#fff;
-  --kant:#10241f;
-  --tittel:"Passion One",Impact,sans-serif;
+  color-scheme:dark;
+  --natt:#2f2a44;
+  --dyp:#4b3d6b;
+  --plomme:#6f4c7a;
+  --mauve:#a76d99;
+  --rosa:#e8bfd1;
+  --tekst:#fbf4f7;
+  --myk:cubic-bezier(.23,1,.32,1);
 }
 *{box-sizing:border-box;min-width:0}
 html{height:100%;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100%;color:var(--linje);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100%;color:var(--tekst);font:500 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 
 /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/curvy-earwig-79
    MIT License, Copyright (c) adamgiebl (Adam Giebl) */
 body,.laster{
-  --rute:rgba(114,114,114,.3);
-  background-color:#191a1a;
+  --rute:rgba(111,76,122,.3);
+  background-color:var(--natt);
   background-image:linear-gradient(0deg,transparent 24%,var(--rute) 25%,var(--rute) 26%,transparent 27%,transparent 74%,var(--rute) 75%,var(--rute) 76%,transparent 77%,transparent),
     linear-gradient(90deg,transparent 24%,var(--rute) 25%,var(--rute) 26%,transparent 27%,transparent 74%,var(--rute) 75%,var(--rute) 76%,transparent 77%,transparent);
   background-size:55px 55px;
 }
 
-h1,h2,h3,p{margin:0}
-h1,h2,h3{font-family:var(--tittel);font-weight:700;line-height:1;text-wrap:balance;overflow-wrap:anywhere}
-h1{font-size:clamp(44px,7vw,72px)}
-h2{font-size:32px}
+h1,h2,p{margin:0}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,6vw,56px)}
 h1:focus{outline:none}
+h2{font-size:24px}
 img,svg{display:block;max-width:100%}
-.side{max-width:1180px;margin:auto;padding:20px max(16px,4vw) 48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--tekst);outline-offset:3px}
+.side{max-width:1120px;margin:auto;padding:24px max(16px,4vw) 56px}
 
-.knapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border:3px solid var(--kant);border-radius:10px;background:var(--papir);color:var(--blekk);font:700 17px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;text-decoration:none;touch-action:manipulation}
-.knapp:hover{background:#eef4f1}
-.knapp:active{transform:translateY(2px)}
-.knapp.stor{width:100%;min-height:64px;background:var(--blekk);color:#fff;font-size:20px}
-.knapp.stor:hover{background:#1f3d35}
-.knapp:disabled{opacity:.6;cursor:not-allowed}
-:focus-visible{outline:4px solid #2a7de1;outline-offset:3px}
-
-.tilbake{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:4px}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--mauve);background:var(--natt);color:var(--tekst);font-weight:700;line-height:1.2;text-decoration:none;transition:transform .3s var(--myk),box-shadow .3s var(--myk)}
+.knapp.stor{width:100%;min-height:60px;border-color:var(--rosa);background:var(--rosa);color:var(--natt);font-size:19px}
+.knapp:disabled{opacity:.5}
+.tilbake{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--rosa);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media(hover:hover){
+  .knapp:not(:disabled):hover,.hvemdet button:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--mauve)}
+}
 
 /* Spillerlisten, lages av Pause.spillerliste() */
-.spillere{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.spillere li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;background:#fff;color:var(--blekk);border:3px solid var(--kant)}
-.spillere svg{width:26px;flex:none}
-.spillere input{flex:1;width:0;min-height:44px;border:0;border-bottom:2px solid #8fa39c;background:none;color:inherit;font:700 17px Figtree,system-ui,sans-serif}
-.spillere button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer}
-.spillere button:hover{background:#e3ebe8}
-.spillere button:disabled{opacity:.3;cursor:not-allowed}
-.spillere+.knapp{margin-top:10px}
+.spillere{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.spillere li{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px;background:var(--dyp)}
+.spillere svg{flex:none;width:24px}
+.spillere input{flex:1;width:0;min-height:44px;border:0;background:none;font-weight:600}
+.spillere button{flex:none;width:44px;height:44px;border:0;background:none;color:var(--rosa);font-size:22px;line-height:1}
+.spillere button:disabled{opacity:.3}
 
-/* Spillsidene. Hver side setter sin egen --flate på <body> */
-.spillside .knapp.stor{background:var(--flate);color:var(--blekk)}
-.spillside .knapp.stor:hover{background:color-mix(in srgb,var(--flate) 85%,#fff)}
-.hode{display:grid;grid-template-columns:1fr minmax(0,340px);align-items:end;gap:0 24px;margin-bottom:24px;padding:20px 28px 0;border-bottom:8px solid #fff;border-radius:14px 14px 0 0;background:var(--flate);color:var(--blekk)}
-.hode div{padding-bottom:20px}
-.hode p{max-width:44ch;margin-top:8px}
-.oppsett{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:28px 48px}
+/* From Uiverse.io by 0xnihilism - https://uiverse.io/0xnihilism/wise-lizard-57
+   MIT License, Copyright (c) 0xnihilism (0xNihilist ) */
+.navnefelt{position:relative;display:flex;justify-content:flex-start;align-items:center;gap:15px;max-width:350px;margin:40px 0 24px;padding:20px;border:4px solid var(--natt);background:var(--rosa);box-shadow:10px 10px 0 var(--mauve);transform:rotateX(10deg) rotateY(-10deg);transform-style:preserve-3d;perspective:1000px;transition:all 400ms var(--myk)}
+.navnefelt:hover{box-shadow:25px 25px 0 -5px var(--mauve),25px 25px 0 0 var(--dyp)}
+.navnefelt::before{content:"NY SPILLER";position:absolute;top:-15px;left:20px;z-index:4;padding:5px 10px;border:2px solid var(--natt);background:var(--plomme);color:#fff;font-size:14px;font-weight:bold;line-height:1.2;transform:translateZ(50px)}
+.navnefelt-skygge{position:absolute;left:0;bottom:0;z-index:-1;width:100%;height:100%;background:linear-gradient(45deg,rgba(167,109,153,.4) 0%,rgba(167,109,153,.1) 100%);filter:blur(20px);transform:translateZ(-50px)}
+.navnefelt button{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;padding:10px;border:3px solid var(--natt);background:var(--plomme);transform:translateZ(20px);transition:all 400ms var(--myk)}
+.navnefelt button:hover{transform:translateZ(10px) translateX(-5px) translateY(-5px);box-shadow:5px 5px 0 0 var(--natt)}
+.navnefelt svg{width:25px;height:25px;fill:#fff}
+.navnefelt input{position:relative;z-index:3;width:100%;padding:15px;border:3px solid var(--natt);border-radius:0;outline:none;background:#fff;color:var(--natt);font-size:18px;letter-spacing:-.5px;transform:translateZ(10px);transition:all 400ms var(--myk)}
+.navnefelt input::placeholder{color:var(--plomme);font-weight:bold;text-transform:uppercase}
+.navnefelt input:hover,.navnefelt input:focus{background:#f0f0f0;transform:translateZ(20px) translateX(-5px) translateY(-5px);box-shadow:5px 5px 0 0 var(--natt)}
+
+/* Startsiden til et spill, lages av Pause.startside() */
+.hode{display:grid;grid-template-columns:1fr minmax(0,260px);align-items:end;gap:24px;margin:12px 0 32px;border-bottom:2px solid var(--mauve)}
+.hode div{padding-bottom:24px}
+.hode p{max-width:44ch;margin-top:10px;color:var(--rosa)}
+.oppsett{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:24px 56px}
+.oppsett h2{margin-bottom:16px}
 .regler{grid-column:2;grid-row:1/3}
-.oppsett h2{margin-bottom:12px}
-fieldset{border:0;margin:0 0 20px;padding:0}
-legend{padding:0;margin-bottom:8px;font-weight:700}
-.valg{display:flex;flex-wrap:wrap;gap:8px}
-.valg button{min-height:44px;padding:6px 14px;border:3px solid #8b9391;border-radius:10px;background:var(--dekke);color:inherit;font:700 16px Figtree,system-ui,sans-serif;cursor:pointer}
-.valg button[aria-pressed=true]{border-color:var(--flate);background:var(--flate);color:var(--blekk)}
-.regler ol{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:18px}
+.regler ol{display:grid;gap:12px;margin:0;padding-left:1.3em}
+.regler li::marker{color:var(--rosa);font-weight:700}
 .start{align-self:start}
+fieldset{margin:0 0 24px;padding:0;border:0}
+legend{margin-bottom:8px;padding:0;color:var(--rosa);font-weight:600}
+.valg{display:flex;flex-wrap:wrap;gap:6px}
+.valg button{min-height:44px;padding:6px 14px;border:0;background:var(--dyp);font-size:16px;font-weight:600}
+.valg button:hover{background:var(--plomme)}
+.valg button[aria-pressed=true]{background:var(--rosa);color:var(--natt)}
 
 /* Skjermene under spillet: én kolonne, stor skrift */
-.runde{max-width:520px;margin:auto;display:grid;gap:18px;text-align:center}
-.runde .tilbake{justify-self:start;border:0;background:none;padding:0;font:700 17px Figtree,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
-.runde>p{font-size:18px}
-.klokke{font:700 112px/1 var(--tittel);font-variant-numeric:tabular-nums}
-.klokke.ute{font-size:56px}
+.runde{display:grid;gap:20px;max-width:500px;margin:auto;text-align:center}
+.runde>p{text-wrap:balance}
+.runde .tilbake{justify-self:start}
+.klokke{font-size:104px;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--rosa)}
+.klokke.ute{font-size:48px}
 .hvemdet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .hvemdet.fire{grid-template-columns:1fr 1fr}
-.hvemdet button{display:grid;justify-items:center;align-content:end;gap:6px;padding:12px 6px;border:4px solid var(--blekk);border-radius:14px;background:#fff;color:var(--blekk);font:700 16px/1.2 Figtree,system-ui,sans-serif;overflow-wrap:anywhere;cursor:pointer}
+.hvemdet button{display:grid;justify-items:center;align-content:end;gap:8px;padding:14px 6px;border:0;background:var(--dyp);font-size:16px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;transition:transform .3s var(--myk),box-shadow .3s var(--myk)}
 .hvemdet svg{height:72px}
-.hvemdet [aria-pressed=true]{background:var(--flate);outline:4px solid #fff}
-.avslort{display:flex;justify-content:center;gap:20px;padding:16px;border-radius:14px;background:var(--flate);color:var(--blekk)}
-.avslort div{font-weight:700;overflow-wrap:anywhere}
-.avslort svg{height:150px;margin:0 auto 6px}
+.hvemdet [aria-pressed=true]{background:var(--rosa);color:var(--natt)}
+.avslort{display:flex;justify-content:center;gap:24px;font-weight:700;overflow-wrap:anywhere}
+.avslort svg{height:150px;margin:0 auto 8px}
 .to{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.poeng{list-style:none;margin:0;padding:4px 16px;border-radius:14px;background:#fff;color:var(--blekk);text-align:left}
-.poeng li{display:grid;grid-template-columns:22px 1fr auto auto;align-items:center;gap:12px;padding:8px 0;font-weight:700}
-.poeng li+li{border-top:2px solid #dfe7e4}
-.poeng b{font:700 28px/1 var(--tittel)}
-.pluss{color:#0d7a4c}
-@media(max-width:640px){
-  .hode{grid-template-columns:1fr 130px;gap:0 10px;margin-bottom:20px;padding:14px 14px 0}
-  .hode div{padding-bottom:14px}
-  .oppsett{display:block}
-  .regler{margin-top:28px}
-  .start{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--dekke)}
-}
-.poeng small{display:block;font-weight:500;font-size:15px;line-height:1.35}
-.oppgave{font-size:clamp(36px,10vw,52px)}
-.ordkort{display:grid;place-content:center;min-height:200px;padding:20px 12px;border:4px solid var(--blekk);border-radius:20px;background:#fff;color:var(--blekk);font-size:clamp(36px,10.5vw,60px)}
+.poeng{margin:0;padding:4px 16px;background:var(--dyp);list-style:none;text-align:left}
+.poeng li{display:grid;grid-template-columns:22px 1fr auto auto;align-items:center;gap:12px;padding:10px 0;font-weight:600}
+.poeng li+li{border-top:1px solid var(--plomme)}
+.poeng b{font-size:22px;font-weight:800}
+.poeng small{display:block;color:var(--rosa);font-size:15px;font-weight:500;line-height:1.4}
+.pluss{color:var(--rosa)}
+.oppgave{font-size:clamp(32px,9vw,46px)}
+.ordkort{display:grid;place-content:center;min-height:200px;padding:20px 12px;background:var(--rosa);color:var(--natt);font-size:clamp(32px,9vw,50px)}
 
 /* Lasteskjermen, vises av Pause.laster() */
 .laster{position:fixed;inset:0;z-index:10;display:grid;place-content:center}
 
 /* From Uiverse.io by andrew-demchenk0 - https://uiverse.io/andrew-demchenk0/silent-earwig-10
    MIT License, Copyright (c) andrew-demchenk0 (A) */
-.glitch{position:relative;z-index:1;font-size:25px;font-weight:700;line-height:1.2;color:#fff;letter-spacing:5px;animation:glitch-skjev 1s ease-in-out infinite alternate}
+.glitch{position:relative;z-index:1;color:#fff;font-size:25px;font-weight:700;line-height:1.2;letter-spacing:5px;animation:glitch-skjev 1s ease-in-out infinite alternate}
 .glitch:before,.glitch:after{content:attr(data-glitch);display:block;position:absolute;top:0;left:0;opacity:.8}
-.glitch:before{z-index:-1;color:#8b00ff;animation:glitch 0.4s cubic-bezier(0.25,0.46,0.45,0.94) both infinite}
-.glitch:after{z-index:-2;color:#00e571;animation:glitch 0.4s cubic-bezier(0.25,0.46,0.45,0.94) reverse both infinite}
+.glitch:before{z-index:-1;color:var(--mauve);animation:glitch .4s cubic-bezier(.25,.46,.45,.94) both infinite}
+.glitch:after{z-index:-2;color:var(--rosa);animation:glitch .4s cubic-bezier(.25,.46,.45,.94) reverse both infinite}
 @keyframes glitch{
   0%{transform:translate(0)}
   20%{transform:translate(-3px,3px)}
@@ -132,4 +134,12 @@ legend{padding:0;margin-bottom:8px;font-weight:700}
   70%{transform:skewX(-50deg) skewY(-20deg)}
   71%{transform:skewX(10deg) skewY(-10deg)}
 }
-@media(prefers-reduced-motion:reduce){.glitch,.glitch:before,.glitch:after{animation:none}}
+
+@media(max-width:640px){
+  .hode{grid-template-columns:1fr 120px;gap:12px;margin:4px 0 24px}
+  .hode div{padding-bottom:16px}
+  .oppsett{display:block}
+  .regler{margin:32px 0 24px}
+  .start{position:sticky;bottom:12px;z-index:5;box-shadow:0 0 0 12px var(--natt)}
+}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
