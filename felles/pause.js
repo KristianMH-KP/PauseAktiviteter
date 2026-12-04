@@ -83,8 +83,52 @@ const Pause = (() => {
     tegn();
   }
 
+  // Viser lasteskjermen til arbeidet er ferdig, og minst så mange millisekunder.
+  async function laster(arbeid, minst = 0) {
+    const el = document.createElement('div');
+    el.className = 'laster';
+    el.setAttribute('role', 'status');
+    el.innerHTML = '<div class="glitch" data-glitch="Laster...">Laster...</div>';
+    document.body.append(el);
+    try {
+      return (await Promise.all([arbeid, new Promise(r => setTimeout(r, minst))]))[0];
+    } finally {
+      el.remove();
+    }
+  }
+
+  // Startsiden til et spill: tittel, spillere, regler og startknapp.
+  // innhold(element) kan tegne egne valg i stedet for reglene, og gi tilbake en tekst hvis noe mangler.
+  function startside(el, { navn, tekst, regler = [], min = 2, innhold, start }) {
+    el.innerHTML = `<a class="tilbake" href="../../index.html">Alle spill</a>
+      <header class="hode"><div><h1 tabindex="-1">${navn}</h1><p>${tekst}</p></div><img src="ikon.svg" alt=""></header>
+      <div class="oppsett"><section><h2>Spillere</h2><div class="hvem"></div></section>
+      <section class="regler"><h2>Slik spiller dere</h2><ol>${regler.map(r => `<li>${r}</li>`).join('')}</ol></section>
+      <button class="knapp stor start"></button></div>`;
+    const knapp = el.querySelector('.start');
+    const oppdater = () => {
+      const feil = innhold?.(el.querySelector('.regler')) || '';
+      const mangler = liste.length < min ? `Dere må være minst ${min}` : feil;
+      knapp.disabled = !!mangler;
+      knapp.textContent = mangler || 'Start spillet';
+    };
+    knapp.onclick = async () => {
+      knapp.disabled = true;
+      await laster(null, 1200);
+      start();
+    };
+    spillerliste(el.querySelector('.hvem'), { vedEndring: oppdater });
+    oppdater();
+    return oppdater;
+  }
+
+  // Poengtavle, sortert med flest poeng først. poeng og fikk er { spillerId: tall }.
+  const tavle = (spillere, poeng, fikk = {}) => `<ul class="poeng" aria-label="Poeng">${[...spillere]
+    .sort((a, b) => (poeng[b.id] || 0) - (poeng[a.id] || 0))
+    .map(s => `<li>${brikke(s.farge)}<span>${trygg(s.navn)}</span><span class="pluss">${fikk[s.id] ? `+${fikk[s.id]}` : ''}</span><b>${poeng[s.id] || 0}</b></li>`).join('')}</ul>`;
+
   // Tilbakeknappen kan vise en gammel kopi av siden. Last på nytt så spillerne stemmer.
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 
-  return { lager, trygg, trekk, stokk, brikke, spillerliste, spillere: () => liste.map(s => ({ ...s })) };
+  return { lager, trygg, trekk, stokk, brikke, spillerliste, startside, tavle, laster, spillere: () => liste.map(s => ({ ...s })) };
 })();

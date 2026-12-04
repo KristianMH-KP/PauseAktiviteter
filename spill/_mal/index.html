@@ -3,21 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b8d732">
 <title>Nytt spill</title>
+<link rel="icon" href="ikon.svg">
 <link rel="stylesheet" href="../../felles/pause.css">
 </head>
-<body>
+<body class="spillside" style="--flate:#b8d732">
 <main class="side">
-  <a class="tilbake" href="../../index.html">Alle spill</a>
-  <h1>Nytt spill</h1>
-  <p id="svar">Trykk på knappen for å trekke en spiller.</p>
-  <button class="knapp" id="trekk">Trekk en spiller</button>
+  <div id="spill"></div>
 </main>
 <script src="../../felles/pause.js"></script>
 <script>
-document.getElementById('trekk').onclick = () => {
-  document.getElementById('svar').textContent = Pause.trekk(Pause.spillere()).navn + ' ble trukket!';
-};
+{
+  const el = document.getElementById('spill');
+  const oppsett = () => Pause.startside(el, {
+    navn: 'Nytt spill',
+    tekst: 'Skriv kort hva spillet går ut på.',
+    regler: ['Første regel.', 'Andre regel.'],
+    min: 2,
+    start: spill,
+  });
+  function spill() {
+    const s = Pause.trekk(Pause.spillere());
+    el.innerHTML = `<div class="runde"><h1>${Pause.trygg(s.navn)} ble trukket!</h1><button class="knapp stor">Tilbake</button></div>`;
+    el.querySelector('button').onclick = oppsett;
+  }
+  oppsett();
+}
 </script>
 </body>
 </html>

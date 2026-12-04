@@ -14,7 +14,7 @@ Det er ingenting å installere eller bygge. Du kan også åpne `index.html` rett
 ## Lag et nytt spill
 
 1. Kopier `spill/_mal` og gi kopien et navn, for eksempel `spill/quiz`.
-2. Bytt ut `ikon.svg` og lag spillet i `index.html`.
+2. Bytt ut `ikon.svg`, velg farge på `<body>` og lag spillet i `index.html`.
 3. Legg til en linje i `spill/liste.js`. Da dukker spillet opp på forsiden.
 
 Dette får du fra `felles/pause.js`:
@@ -22,12 +22,41 @@ Dette får du fra `felles/pause.js`:
 | Funksjon | Hva den gjør |
 | --- | --- |
 | `Pause.spillere()` | Spillerne som er med: `id`, `navn` og `farge` |
+| `Pause.startside(element, valg)` | Lager startsiden med spillere, regler og startknapp |
+| `Pause.laster(arbeid, minst)` | Viser lasteskjermen mens noe blir ferdig |
+| `Pause.tavle(spillere, poeng)` | Lager en poengtavle |
 | `Pause.spillerliste(element)` | Viser listen der man endrer spillerne |
 | `Pause.brikke(farge)` | Tegner en spillbrikke |
 | `Pause.trekk(liste)` / `Pause.stokk(liste)` | Trekker én tilfeldig / stokker listen |
 | `Pause.lager.hent(navn, ellers)` / `.sett(navn, verdi)` | Lagrer noe på telefonen |
 | `Pause.trygg(tekst)` | Bruk på navn før du setter dem inn i HTML |
 
-## Flere ord i Imposter
+## Kontoer for egne ord
 
-Ordene ligger i `spill/imposter/ord.js`.
+Egne ord i Imposter lagres på telefonen. Vil dere ha kontoer, så ordene følger med til andre telefoner, trengs et gratis Firebase-prosjekt:
+
+1. Gå til <https://console.firebase.google.com> og lag et prosjekt.
+2. **Authentication → Sign-in method:** slå på **Email/Password**. Spillet bruker bare brukernavn, ikke ekte e-post.
+3. **Realtime Database:** lag en database, velg **locked mode**, og lim inn dette under **Rules**:
+
+   ```json
+   {
+     "rules": {
+       "brukere": {
+         "$uid": {
+           ".read": "auth != null && auth.uid === $uid",
+           ".write": "auth != null && auth.uid === $uid"
+         }
+       }
+     }
+   }
+   ```
+4. **Project settings → Your apps:** lag en web-app, og kopier `apiKey` og `databaseURL` inn i `felles/konto-oppsett.js`.
+
+Innloggingen dukker opp i Imposter med en gang verdiene er på plass. Glemte passord kan ikke hentes tilbake, for det er ingen e-post på kontoen.
+
+## Flere ord og spørsmål
+
+Ordene i Imposter og Kjappe ord ligger i `felles/ord.js`, skrevet som `ord:hintord`.
+Land, byer, filmer og fotballklubber er hentet fra Wikidata. Kjør `node verktoy/hent-ord.mjs` for å hente dem på nytt.
+Oppgavene i Pekeleken ligger øverst i `spill/pekeleken/pekeleken.js`.

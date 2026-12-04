@@ -1,16 +1,19 @@
 {
   const { lager, trygg, trekk, stokk, brikke } = Pause;
   const el = document.getElementById('spill');
-  const MIN = 3;
 
   // ---------- Innstillinger ----------
-  const valg = { antall: 1, hint: true, minutter: 3, kategorier: Object.keys(ORD), ...lager.hent('imposter.valg', {}) };
-  valg.kategorier = valg.kategorier.filter(k => ORD[k]);
+  const valg = { antall: 1, hjelp: 'hint', minutter: 3, av: [], ...lager.hent('imposter.valg', {}) };
+  const EGNE = 'Egne ord';
+  const egneOrd = () => EgneOrd.liste().map(o => ({ ...o, kategori: EGNE }));
+  const ordI = tema => (tema === EGNE ? egneOrd() : ORD[tema]);
+  const temaer = () => [...(EgneOrd.liste().length ? [EGNE] : []), ...Object.keys(ORD)];
+  const valgteTemaer = () => temaer().filter(t => !valg.av.includes(t)); // nye temaer er på fra start
   const maksImpostere = () => Math.max(1, Math.min(3, Math.floor((Pause.spillere().length - 1) / 2)));
 
   // ---------- Runden ----------
   // Ligger i sessionStorage, så runden overlever at telefonen laster siden på nytt.
-  const RUNDE = 'pauseaktiviteter.imposter.runde';
+  const RUNDE = 'pauseaktiviteter.imposter.runde2';
   let r = null;
   try { r = JSON.parse(sessionStorage.getItem(RUNDE)); } catch { /* start på nytt */ }
   const husk = () => { try { sessionStorage.setItem(RUNDE, JSON.stringify(r)); } catch { /* går fint */ } };
@@ -18,14 +21,14 @@
   function nyRunde() {
     const spillere = Pause.spillere();
     const brukt = lager.hent('imposter.brukt', []);
-    const alle = valg.kategorier.flatMap(kategori => ORD[kategori].map(ord => ({ ord, kategori })));
-    let mulige = alle.filter(o => !brukt.includes(o.ord));
-    if (!mulige.length) mulige = alle; // alt er brukt, begynn på nytt
-    const { ord, kategori } = trekk(mulige);
-    lager.sett('imposter.brukt', mulige === alle ? [ord] : [...brukt, ord]);
+    const alle = valgteTemaer().map(ordI);
+    const ubrukt = alle.map(liste => liste.filter(o => !brukt.includes(o.ord))).filter(liste => liste.length);
+    // Trekk tema først, så små temaer kommer like ofte som store. Er alt brukt, begynner vi på nytt.
+    const { ord, hint, kategori } = trekk(trekk(ubrukt.length ? ubrukt : alle));
+    lager.sett('imposter.brukt', ubrukt.length ? [...brukt, ord] : [ord]);
     r = {
-      fase: 'kort', nr: 0, ord, kategori, spillere,
-      hint: valg.hint, minutter: valg.minutter,
+      fase: 'bok', nr: 0, ord, hint, kategori, spillere,
+      hjelp: valg.hjelp, minutter: valg.minutter,
       impostere: stokk(spillere).slice(0, Math.min(valg.antall, maksImpostere())).map(s => s.id),
       starter: trekk(spillere).id,
       mistenkt: [],
@@ -45,27 +48,55 @@
     r.fase = 'resultat';
   }
 
+  // ---------- Boka ----------
+  // Åpnes og lukkes uten å tegne skjermen på nytt, så permen kan bla. Hemmeligheten finnes bare i siden mens boka er åpen.
+  function blaIBoka() {
+    const plass = el.querySelector('.bokplass'), knapp = plass.querySelector('.bokknapp');
+    const venstre = plass.querySelector('.venstre'), hoyre = plass.querySelector('.hoyre');
+    const apen = plass.classList.toggle('apen');
+    knapp.setAttribute('aria-expanded', apen);
+    if (!apen) {
+      knapp.setAttribute('aria-label', 'Åpne boka');
+      setTimeout(() => { if (!plass.classList.contains('apen')) hoyre.innerHTML = venstre.innerHTML = ''; }, 700);
+      return;
+    }
+    const s = r.spillere[r.nr], imposter = r.impostere.includes(s.id);
+    // --l er lengden på det lengste ordet, så skriften krymper til det får plass.
+    const stor = t => `<strong style="--l:${Math.max(7, ...t.split(/[ -]/).map(o => o.length))}">${trygg(t)}</strong>`;
+    const side = (topp, midt, bunn, figur = '') => `<span>${topp}</span>${figur}${stor(midt)}<span>${bunn}</span>`;
+    const kategori = `Tema: ${r.kategori}`;
+    venstre.innerHTML = side('Din rolle', imposter ? 'Imposter' : 'Uskyldig', imposter ? 'Ikke bli avslørt' : 'Finn imposteren',
+      brikke(s.farge, { forkledd: imposter }));
+    if (!imposter) hoyre.innerHTML = side('Hemmelig ord', r.ord, kategori);
+    else if (r.hjelp === 'hint' && r.hint) hoyre.innerHTML = side('Hintord', r.hint, kategori);
+    else if (r.hjelp !== 'ingen') hoyre.innerHTML = side('Tema', r.kategori, 'Du får ikke ordet');
+    else hoyre.innerHTML = side('Hemmelig ord', 'Ukjent', 'Lat som du kan det');
+    knapp.setAttribute('aria-label', `${venstre.innerText}. ${hoyre.innerText}. Lukk boka`);
+    el.querySelector('[data-gjor=videre]').disabled = false;
+  }
+
   // ---------- Skjermer ----------
   const navn = id => trygg(r.spillere.find(s => s.id === id).navn);
   const flere = () => r.impostere.length > 1;
   const avbryt = '<button class="tilbake" data-gjor="avbryt">Avbryt runden</button>';
   const avslort = () => `<div class="avslort">${r.impostere.map(id =>
     `<div>${brikke(r.spillere.find(s => s.id === id).farge, { forkledd: true })}${navn(id)}</div>`).join('')}</div>`;
-  let apent = false; // om kortet vises akkurat nå. Lagres aldri.
 
   const skjermer = {
-    kort() {
-      const s = r.spillere[r.nr], siste = r.nr === r.spillere.length - 1;
-      const imposter = r.impostere.includes(s.id);
-      const innhold = !apent
-        ? `${brikke(s.farge)}<span>Trykk for å se kortet ditt</span>`
-        : imposter
-          ? `<span>Du er</span><strong>Imposter</strong><span>${r.hint ? `Kategori: ${r.kategori}` : 'Lat som du kan ordet'}</span>`
-          : `<span>Ordet er</span><strong lang="nb">${r.ord}</strong><span>Kategori: ${r.kategori}</span>`;
-      return `${avbryt}<h1 tabindex="-1">${trygg(s.navn)}</h1>
-        <p>${apent ? 'Husk det, og skjul kortet før du gir telefonen videre.' : 'Ta telefonen. Pass på at ingen andre ser skjermen.'}</p>
-        <button class="kort ${apent ? 'apent' : ''}" data-gjor="vis" ${apent ? 'disabled' : ''}>${innhold}</button>
-        <button class="knapp stor" data-gjor="videre" ${apent ? '' : 'disabled'}>${siste ? 'Skjul kortet og start' : 'Skjul og gi videre'}</button>`;
+    bok() {
+      const s = r.spillere[r.nr];
+      return `${avbryt}<h1 tabindex="-1">Gi telefonen til ${trygg(s.navn)}</h1>
+        <div class="bokplass" style="--farge:${s.farge}">
+          <div class="bok">
+            <div class="bokside hoyre"></div>
+            <div class="perm">
+              <div class="utside"><div class="etikett">${brikke(s.farge)}<b>${trygg(s.navn)}</b>Trykk for å åpne</div></div>
+              <div class="bokside venstre"></div>
+            </div>
+          </div>
+          <button class="bokknapp" data-gjor="bok" aria-label="Åpne boka" aria-expanded="false"></button>
+        </div>
+        <button class="knapp stor" data-gjor="videre" disabled>${r.nr === r.spillere.length - 1 ? 'Lukk boka og start' : 'Lukk boka og gi videre'}</button>`;
     },
     prat: () => `${avbryt}<h1 tabindex="-1">${navn(r.starter)} begynner</h1>
       <p>Gå rundt i ringen. Si ett ord hver som passer til det hemmelige ordet, men ikke gjør det for lett for ${flere() ? 'imposterne' : 'imposteren'}.</p>
@@ -82,43 +113,41 @@
       <p>Siste sjanse: ${flere() ? 'Imposterne' : 'Imposteren'} får gjette det hemmelige ordet én gang. Var det riktig?</p>
       <div class="to"><button class="knapp" data-gjor="riktig">Ja, riktig</button><button class="knapp" data-gjor="feil">Nei, feil</button></div>`,
     resultat() {
-      const poeng = lager.hent('imposter.poeng', {});
-      const tavle = [...r.spillere].sort((a, b) => (poeng[b.id] || 0) - (poeng[a.id] || 0));
       const vinner = r.imposterVant ? (flere() ? 'Imposterne vant' : 'Imposteren vant') : 'Gruppa vant';
-      return `<h1 tabindex="-1">${vinner}!</h1>${avslort()}<p>Ordet var <b>${r.ord}</b>.</p>
+      return `<h1 tabindex="-1">${vinner}!</h1>${avslort()}<p>Ordet var <b>${trygg(r.ord)}</b>.</p>
         <button class="knapp stor" data-gjor="start">Ny runde</button>
-        <ul class="poeng" aria-label="Poeng">${tavle.map(s => `<li>${brikke(s.farge)}<span>${trygg(s.navn)}</span>
-          <span class="pluss">${r.fikk[s.id] ? `+${r.fikk[s.id]}` : ''}</span><b>${poeng[s.id] || 0}</b></li>`).join('')}</ul>
+        ${Pause.tavle(r.spillere, lager.hent('imposter.poeng', {}), r.fikk)}
         <div class="to"><button class="knapp" data-gjor="avbryt">Endre oppsett</button><button class="knapp" data-gjor="nullstill">Nullstill poeng</button></div>`;
     },
   };
 
   // ---------- Oppsett ----------
   const gruppe = (tittel, felt, muligheter) => `<fieldset><legend>${tittel}</legend><div class="valg">${muligheter.map(([verdi, tekst]) =>
-    `<button data-felt="${felt}" data-verdi='${JSON.stringify(verdi)}' aria-pressed="${felt === 'kategorier' ? valg.kategorier.includes(verdi) : valg[felt] === verdi}">${tekst}</button>`).join('')}</div></fieldset>`;
+    `<button data-felt="${felt}" data-verdi='${JSON.stringify(verdi)}' aria-pressed="${felt === 'tema' ? !valg.av.includes(verdi) : valg[felt] === verdi}">${tekst}</button>`).join('')}</div></fieldset>`;
 
-  function tegnValg() {
-    const antall = Pause.spillere().length, maks = maksImpostere();
+  function tegnValg(side) {
+    const maks = maksImpostere();
     valg.antall = Math.min(valg.antall, maks);
-    const mangler = antall < MIN ? `Dere må være minst ${MIN}` : !valg.kategorier.length ? 'Velg minst én kategori' : '';
-    document.getElementById('valg').innerHTML = `<h2>Regler</h2>
+    side.innerHTML = `<h2>Regler</h2>
       ${gruppe(maks > 1 ? 'Antall impostere' : 'Antall impostere (to er mulig fra fem spillere)', 'antall', [1, 2, 3].slice(0, maks).map(n => [n, n]))}
-      ${gruppe('Får imposteren vite kategorien?', 'hint', [[true, 'Ja'], [false, 'Nei']])}
+      ${gruppe('Hva får imposteren vite?', 'hjelp', [['hint', 'Hintord'], ['kategori', 'Bare temaet'], ['ingen', 'Ingenting']])}
       ${gruppe('Tid til å prate', 'minutter', [[0, 'Ingen grense'], [2, '2 min'], [3, '3 min'], [5, '5 min']])}
-      ${gruppe('Kategorier', 'kategorier', Object.keys(ORD).map(k => [k, k]))}`;
-    const start = document.querySelector('.start');
-    start.disabled = !!mangler;
-    start.textContent = mangler || 'Start spillet';
+      ${gruppe(`Temaer (${valgteTemaer().flatMap(ordI).length} ord)`, 'tema', temaer().map(t => [t, t]))}
+      <div class="valg"><button data-alle="1">Velg alle</button><button data-alle="0">Fjern alle</button></div>`;
+    return valgteTemaer().length ? '' : 'Velg minst ett tema';
   }
 
+  let oppdaterOppsett;
   function tegnOppsett() {
-    el.innerHTML = `<a class="tilbake" href="../../index.html">Alle spill</a>
-      <header class="hode"><div><h1 tabindex="-1">Imposter</h1>
-      <p>Alle får samme hemmelige ord, unntatt imposteren. Finn ut hvem som bløffer.</p></div><img src="ikon.svg" alt=""></header>
-      <div class="oppsett"><section><h2>Spillere</h2><div id="spillere"></div></section><section id="valg"></section>
-      <button class="knapp stor start" data-gjor="start"></button></div>`;
-    Pause.spillerliste(document.getElementById('spillere'), { vedEndring: tegnValg });
-    tegnValg();
+    oppdaterOppsett = Pause.startside(el, {
+      navn: 'Imposter', min: 3, innhold: tegnValg,
+      tekst: 'Alle får samme hemmelige ord, unntatt imposteren. Finn ut hvem som bløffer.',
+      start() { nyRunde(); tegn(); scrollTo(0, 0); },
+    });
+    const egne = document.createElement('section');
+    egne.className = 'egne';
+    el.append(egne);
+    EgneOrd.vis(egne, () => oppdaterOppsett());
   }
 
   function tegn() {
@@ -145,9 +174,7 @@
   const handlinger = {
     start: nyRunde,
     avbryt() { r = null; },
-    vis() { apent = true; },
     videre() {
-      apent = false;
       if (++r.nr < r.spillere.length) return;
       r.fase = 'prat';
       r.slutt = r.minutter ? Date.now() + r.minutter * 60000 : 0;
@@ -165,23 +192,27 @@
   el.addEventListener('click', e => {
     const knapp = e.target.closest('button');
     if (!knapp) return;
-    const { gjor, felt, verdi, mistenk } = knapp.dataset;
-    if (gjor) {
-      if (gjor === 'avbryt') {
-        if (r.fase !== 'resultat' && !confirm('Vil dere avbryte runden?')) return;
-        apent = false;
-      }
+    const { gjor, felt, verdi, mistenk, alle } = knapp.dataset;
+    if (gjor === 'bok') {
+      blaIBoka();
+    } else if (gjor) {
+      if (gjor === 'avbryt' && r.fase !== 'resultat' && !confirm('Vil dere avbryte runden?')) return;
       handlinger[gjor]();
       tegn();
       scrollTo(0, 0);
       el.querySelector('h1').focus({ preventScroll: true });
     } else if (felt) {
       const v = JSON.parse(verdi);
-      if (felt !== 'kategorier') valg[felt] = v;
-      else valg.kategorier = valg.kategorier.includes(v) ? valg.kategorier.filter(k => k !== v) : [...valg.kategorier, v];
+      if (felt !== 'tema') valg[felt] = v;
+      else valg.av = valg.av.includes(v) ? valg.av.filter(t => t !== v) : [...valg.av, v];
       lager.sett('imposter.valg', valg);
-      tegnValg();
+      oppdaterOppsett();
       [...el.querySelectorAll(`[data-felt="${felt}"]`)].find(b => b.dataset.verdi === verdi)?.focus();
+    } else if (alle) {
+      valg.av = alle === '1' ? [] : temaer();
+      lager.sett('imposter.valg', valg);
+      oppdaterOppsett();
+      el.querySelector(`[data-alle="${alle}"]`).focus();
     } else if (mistenk) {
       if (r.mistenkt.includes(mistenk)) r.mistenkt = r.mistenkt.filter(id => id !== mistenk);
       else r.mistenkt = [...r.mistenkt, mistenk].slice(-r.impostere.length); // den eldste ryker når det er fullt

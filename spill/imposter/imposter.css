@@ -1,46 +1,39 @@
-body{background:var(--gul);color:var(--blekk)}
-.hode{display:grid;grid-template-columns:1fr minmax(0,340px);align-items:end;gap:0 24px;border-bottom:8px solid #fff;margin-bottom:24px}
-.hode div{padding-bottom:20px}
-.hode p{max-width:44ch;margin-top:8px}
-.oppsett{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:28px 48px}
-#valg{grid-column:2;grid-row:1/3}
-.oppsett h2{margin-bottom:12px}
-fieldset{border:0;margin:0 0 20px;padding:0}
-legend{padding:0;margin-bottom:8px;font-weight:700}
-.valg{display:flex;flex-wrap:wrap;gap:8px}
-.valg button{min-height:44px;padding:6px 14px;border:3px solid var(--blekk);border-radius:10px;background:none;color:inherit;font:700 16px Figtree,system-ui,sans-serif;cursor:pointer}
-.valg button[aria-pressed=true]{background:var(--blekk);color:#fff}
-.start{align-self:start}
+/* Den hemmelige boka. Lukket ligger den midt på skjermen, åpen fyller den hele bredden.
+   Sidene ser like ut for alle, så ingen kan se på avstand hvem som er imposter. */
+.bokplass{position:relative;margin-inline:-8px;padding-block:24px;perspective:1600px}
+.bok{position:relative;aspect-ratio:4/3;transform:translateX(-25%) scale(1.16);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.hoyre,.perm{position:absolute;top:0;bottom:0;right:0;width:50%}
+.perm{transform-origin:0 50%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+.utside,.venstre{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 
-/* Skjermene under spillet: én kolonne, stor skrift */
-.runde{max-width:520px;margin:auto;display:grid;gap:18px;text-align:center}
-.runde .tilbake{justify-self:start;border:0;background:none;padding:0;font:700 17px Figtree,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
-.runde>p{font-size:18px}
-/* Kortet er likt for alle, så ingen kan se på fargen hvem som er imposter */
-.kort{display:grid;align-content:center;justify-items:center;gap:14px;width:100%;min-height:min(400px,52svh);padding:20px;border:4px solid var(--blekk);border-radius:20px;background:var(--dekke);color:#fff;font:700 19px/1.4 Figtree,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.kort svg{height:130px}
-.kort.apent{background:#fff;color:var(--blekk);cursor:default}
-.kort strong{font:700 clamp(40px,11vw,60px)/1 var(--tittel);overflow-wrap:anywhere;hyphens:auto}
-.klokke{font:700 112px/1 var(--tittel);font-variant-numeric:tabular-nums}
-.klokke.ute{font-size:56px}
-.hvemdet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.hvemdet.fire{grid-template-columns:1fr 1fr}
-.hvemdet button{display:grid;justify-items:center;align-content:end;gap:6px;padding:12px 6px;border:4px solid var(--blekk);border-radius:14px;background:#fff;color:inherit;font:700 16px/1.2 Figtree,system-ui,sans-serif;overflow-wrap:anywhere;cursor:pointer}
-.hvemdet svg{height:72px}
-.hvemdet [aria-pressed=true]{background:var(--blekk);color:#fff}
-.avslort{display:flex;justify-content:center;gap:20px}
-.avslort div{font-weight:700;overflow-wrap:anywhere}
-.avslort svg{height:150px;margin:0 auto 6px}
-.to{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.poeng{list-style:none;margin:0;padding:4px 16px;border-radius:14px;background:#fff;text-align:left}
-.poeng li{display:grid;grid-template-columns:22px 1fr auto auto;align-items:center;gap:12px;padding:8px 0;font-weight:700}
-.poeng li+li{border-top:2px solid #dfe7e4}
-.poeng b{font:700 28px/1 var(--tittel)}
-.pluss{color:#0d7a4c}
-@media(max-width:640px){
-  .hode{grid-template-columns:1fr 130px;gap:0 10px;margin-bottom:20px}
-  .hode div{padding-bottom:14px}
-  .oppsett{display:block}
-  #valg{margin-top:28px}
-  .start{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--gul)}
-}
+.bokside{display:grid;align-content:center;justify-items:center;gap:10px;padding:14px 6px;border:4px solid var(--blekk);font-weight:700;font-size:16px;line-height:1.25;text-align:center;box-shadow:0 5px 0 #fff,0 9px 0 var(--blekk)}
+.bokside strong{font:700 34px/1 var(--tittel);font-size:min(46px,calc(min(230px,50vw - 34px)/(var(--l)*.5)));overflow-wrap:normal}
+.bokside svg{height:84px}
+.hoyre{border-radius:0 12px 12px 0;border-left-width:2px;background:linear-gradient(90deg,#d5deda,#fff 14%)}
+.venstre{transform:rotateY(180deg);border-radius:12px 0 0 12px;border-right-width:2px;background:linear-gradient(270deg,#d5deda,#fff 14%)}
+
+/* Permen har spillerens farge, med bokrygg og navnelapp */
+.utside{display:grid;align-content:center;padding:14px 14px 14px 30px;border:4px solid var(--blekk);border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#10241f55 16px,#10241f 16px,#10241f 19px,#0000 19px) var(--farge)}
+.etikett{display:grid;justify-items:center;gap:8px;padding:12px 6px;border:3px solid var(--blekk);border-radius:8px;background:#fff;font-weight:700;font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.etikett svg{height:76px}
+.etikett b{font:700 24px/1 var(--tittel)}
+
+.apen .bok{transform:none}
+.apen .perm{transform:rotateY(-180deg)}
+.bokknapp{position:absolute;inset:0;z-index:1;width:100%;border:0;border-radius:16px;background:none;cursor:pointer;touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){.bok,.perm{transition:none}}
+.etikett,.bokside{color:var(--blekk)}
+
+/* Egne ord og konto */
+.egne{display:grid;grid-template-columns:1fr 1fr;gap:20px 48px;margin-top:36px;padding-top:28px;border-top:3px solid #8b9391}
+.egne h2{margin-bottom:8px}
+.egne form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.egne label{font-weight:700}
+.egne input{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:3px solid var(--kant);border-radius:10px;background:#fff;color:var(--blekk);font:700 17px Figtree,system-ui,sans-serif}
+.egne ul{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.egne li{display:flex;align-items:center;gap:4px;max-width:100%;padding-left:14px;border-radius:10px;background:#fff;color:var(--blekk);font-weight:700;overflow-wrap:anywhere}
+.egne li small{font-weight:500;font-size:15px}
+.egne li button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;line-height:1;cursor:pointer}
+.egne .feil{margin-top:10px;font-weight:700;color:#ffb3a6}
+@media(max-width:640px){.egne{grid-template-columns:1fr}}
+.egne p+.knapp{margin-top:12px}

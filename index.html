@@ -4,72 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Spill du kan spille med vennene dine i pausen. Alt dere trenger er én telefon.">
-<meta name="theme-color" content="#14594a">
+<meta name="theme-color" content="#191a1a">
 <title>Pauseaktiviteter</title>
 <link rel="icon" href="spill/imposter/ikon.svg">
 <link rel="stylesheet" href="felles/pause.css">
 <style>
-.topp{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 32px;margin-bottom:20px}
-.topp p{max-width:34ch}
-/* Paradis: 1, så 2 og 3, så 4, så 5 og 6 */
-.bane{display:grid;gap:8px;padding:8px;background:var(--linje);grid-template-columns:2fr 1fr 1fr 1fr;grid-template-rows:repeat(2,minmax(210px,1fr));grid-auto-flow:column;border-radius:8px 70px 70px 8px;overflow:hidden;margin-bottom:8px}
-.felt{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--dekke);color:var(--blekk);text-decoration:none;overflow:hidden}
-.felt:nth-child(3n+1){grid-row:span 2}
-.felt:first-child{border-radius:4px 0 0 4px}
-.felt:nth-child(5){border-radius:0 62px 0 0}
-.felt:nth-child(6){border-radius:0 0 62px 0}
-.felt.tom{align-items:center;justify-content:center;color:#ffffff59;font:700 110px/1 var(--tittel)}
-.felt h2{font-size:30px}
-.felt:first-child h2{font-size:clamp(48px,6vw,68px)}
-.felt p{line-height:1.35}
-.felt img{flex:1;min-height:0;height:0;width:100%;object-fit:contain;object-position:50% 100%;transition:transform .2s}
-.felt:hover img{transform:translateY(-6px)}
-a.felt:focus-visible{outline-offset:-8px}
-.felt:not(:first-child) p{display:none}
-.felt:first-child .antall{font-weight:700}
-.hvem{margin-top:36px}
-.hvem p{margin:4px 0 14px}
+/* Øverst: spillet som er valgt, på en bane i spillets farge. Under: alle spillene å velge mellom. */
+.bane{overflow:hidden;background:var(--flate);color:var(--blekk);border-bottom:8px solid #fff;transition:background .25s}
+.bane .side{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 32px;padding-block:20px 0}
+.merke{grid-column:1/-1;font-size:28px}
+.om{display:grid;gap:14px;align-content:center;justify-items:start;padding-block:24px 36px}
+.om h2{font-size:clamp(56px,8vw,104px);line-height:.9}
+.om p{font-size:19px;max-width:32ch}
+.om .fakta{font-weight:700}
+.om .knapp{width:min(100%,320px)}
+.figur{position:relative;align-self:end;display:grid;justify-items:center}
+/* Halvsirkelen som er malt på bakken bak brikkene */
+.figur::before{content:"";position:absolute;left:50%;bottom:-8px;width:100%;aspect-ratio:2/1;transform:translateX(-50%);border:8px solid #fff;border-bottom:0;border-radius:999px 999px 0 0}
+.figur img{position:relative;width:84%;height:auto;margin-bottom:-4px}
+.hopp{animation:hopp .35s ease-out}
+@keyframes hopp{from{transform:translateY(24px)}60%{transform:translateY(-10px)}}
+
+.rad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.velger{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:40px}
+.velger button{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:14px;padding:14px 16px;border:0;border-radius:14px;color:var(--blekk);font:700 28px/1 var(--tittel);text-align:left;cursor:pointer;touch-action:manipulation}
+.velger img{transition:transform .15s}
+.velger button:hover img{transform:translateY(-4px)}
+.velger small{display:block;margin-top:6px;font:700 15px/1.2 Figtree,system-ui,sans-serif}
+.velger [aria-pressed=true]{box-shadow:0 0 0 4px var(--dekke),0 0 0 9px #fff}
+.med p{margin:4px 0 14px}
 @media(max-width:900px){
-  .bane{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:130px;border-radius:8px 8px 50px 50px}
-  .felt{padding:14px}
-  .felt:nth-child(3n+1){grid-row:auto;grid-column:span 2}
-  .felt:first-child{height:380px;border-radius:4px 4px 0 0}
-  .bane{grid-template-rows:380px}
-  .felt:nth-child(5){border-radius:0 0 0 42px}
-  .felt:nth-child(6){border-radius:0 0 42px 0}
-  .felt.tom{font-size:80px}
+  .velger{grid-template-columns:repeat(3,1fr)}
+  .velger button{grid-template-columns:1fr;align-content:space-between;text-align:center}
 }
-@media(prefers-reduced-motion:reduce){.felt img{transition:none}}
+@media(max-width:700px){
+  .bane .side{grid-template-columns:minmax(0,1fr);padding-top:14px}
+  .merke{font-size:24px}
+  .om{gap:10px;padding-block:16px 44px}
+  .om p{font-size:17px}
+  .om .knapp{width:100%}
+  .figur img{width:min(70%,290px)}
+  .figur::before{width:min(86%,350px)}
+  .velger button{gap:8px;padding:12px 6px;font-size:20px}
+  .velger small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.bane,.velger img{transition:none}.hopp{animation:none}}
 </style>
 </head>
 <body>
-<main class="side">
-  <header class="topp">
-    <h1>Pauseaktiviteter</h1>
-    <p>Spill for deg og vennene dine. Dere trenger bare én telefon.</p>
-  </header>
-  <div id="baner"></div>
-  <section class="hvem">
-    <h2>Hvem er med?</h2>
-    <p>Navnene følger med inn i alle spillene.</p>
-    <div id="spillere"></div>
-  </section>
+<main>
+  <section class="bane" id="bane"><div class="side">
+    <h1 class="merke">Pauseaktiviteter</h1>
+    <div class="om" aria-live="polite">
+      <h2 id="navn"></h2>
+      <p id="tekst"></p>
+      <p class="fakta" id="fakta"></p>
+      <a class="knapp stor" id="spill">Spill</a>
+    </div>
+    <div class="figur"><img id="figur" alt="" width="240" height="126"></div>
+  </div></section>
+  <div class="side">
+    <div class="rad"><h2>Velg spill</h2><button class="knapp" id="trekk">Trekk et spill</button></div>
+    <div class="velger" id="velger"></div>
+    <section class="med">
+      <h2>Hvem er med?</h2>
+      <p>Navnene følger med inn i alle spillene.</p>
+      <div id="spillere"></div>
+    </section>
+  </div>
 </main>
 <script src="felles/pause.js"></script>
 <script src="spill/liste.js"></script>
 <script>
 {
-  // Seks felt per bane. Felt uten spill står tomme, klare for neste.
-  const felt = i => {
-    const s = SPILL[i];
-    return s
-      ? `<a class="felt" style="background:${s.farge}" href="spill/${s.id}/index.html"><h2>${s.navn}</h2><p>${s.tekst}</p><p class="antall">${s.spillere}</p><img src="spill/${s.id}/ikon.svg" alt=""></a>`
-      : `<div class="felt tom" aria-hidden="true">${i + 1}</div>`;
+  const $ = id => document.getElementById(id);
+  const antall = s => `${s.min}–${s.maks} spillere`;
+  let valgt = SPILL.find(s => s.id === Pause.lager.hent('valgt')) || SPILL[0];
+
+  $('velger').innerHTML = SPILL.map(s => `<button data-id="${s.id}" style="background:${s.farge}">
+    <img src="spill/${s.id}/ikon.svg" alt=""><span>${s.navn}<small>${antall(s)}</small></span></button>`).join('');
+
+  function vis() {
+    const mangler = valgt.min - Pause.spillere().length;
+    $('bane').style.setProperty('--flate', valgt.farge);
+    $('navn').textContent = valgt.navn;
+    $('tekst').textContent = valgt.tekst;
+    $('fakta').textContent = mangler > 0 ? `Dere må være minst ${valgt.min}. Legg til ${mangler} til.` : `${antall(valgt)}, ${valgt.tid}`;
+    $('spill').href = `spill/${valgt.id}/index.html`;
+    $('figur').src = `spill/${valgt.id}/ikon.svg`;
+    for (const b of $('velger').children) b.setAttribute('aria-pressed', b.dataset.id === valgt.id);
+  }
+
+  function velg(s) {
+    valgt = s;
+    Pause.lager.sett('valgt', s.id);
+    vis();
+    $('figur').classList.remove('hopp');
+    void $('figur').offsetWidth; // starter animasjonen på nytt
+    $('figur').classList.add('hopp');
+    if ($('spill').getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('velger').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) velg(SPILL.find(s => s.id === b.dataset.id));
   };
-  const baner = Math.max(1, Math.ceil(SPILL.length / 6));
-  document.getElementById('baner').innerHTML = Array.from({ length: baner }, (_, b) =>
-    `<nav class="bane" aria-label="Spill">${Array.from({ length: 6 }, (_, i) => felt(b * 6 + i)).join('')}</nav>`).join('');
-  Pause.spillerliste(document.getElementById('spillere'));
+  $('trekk').onclick = () => {
+    const andre = SPILL.filter(s => s !== valgt && s.min <= Pause.spillere().length);
+    if (andre.length) velg(Pause.trekk(andre));
+  };
+  Pause.spillerliste($('spillere'), { vedEndring: vis });
+  vis();
 }
 </script>
 </body>
