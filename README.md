@@ -63,4 +63,5 @@ Innloggingen dukker opp i Imposter med en gang verdiene er på plass. Glemte pas
 Ordene i Imposter og Kjappe ord ligger i `felles/ord.js`, skrevet som `ord:hintord`.
 Land, byer, filmer og fotballklubber er hentet fra Wikidata. Kjør `node verktoy/hent-ord.mjs` for å hente dem på nytt.
 Temaene i Imposter 18+ (Spicy Hell) ligger i `felles/ord-spicy.js`. Formatet står øverst i filen.
+Ordene i Mimeleken (Spicy Hell) ligger i `spill/mimelek/temaer.js`.
 Oppgavene i Pekeleken ligger øverst i `spill/pekeleken/pekeleken.js`.
