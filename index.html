@@ -24,6 +24,8 @@
 @keyframes hopp{from{transform:translateY(20px)}60%{transform:translateY(-8px)}}
 
 .valgside{border-top:2px solid var(--mauve)}
+.knapper{display:flex;flex-wrap:wrap;gap:8px}
+.het{border-color:var(--plomme);background:var(--plomme);color:#fff}
 .rad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px}
 .velger{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:48px}
 .velger button{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:16px;padding:16px;border:0;background:var(--dyp);font-size:20px;font-weight:700;line-height:1.15;text-align:left;transition:transform .3s var(--myk),box-shadow .3s var(--myk)}
@@ -61,7 +63,7 @@
     <div class="figur"><img id="figur" alt="" width="240" height="126"></div>
   </section>
   <div class="valgside"><div class="side">
-    <div class="rad"><h2>Velg spill</h2><button class="knapp" id="trekk">Trekk et spill</button></div>
+    <div class="rad"><h2>Velg spill</h2><div class="knapper"><a class="knapp het" href="spicy-hell.html">Spicy Hell 18+</a><button class="knapp" id="trekk">Trekk et spill</button></div></div>
     <div class="velger" id="velger"></div>
     <section class="med">
       <h2>Hvem er med?</h2>

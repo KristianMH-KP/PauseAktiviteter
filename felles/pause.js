@@ -113,8 +113,8 @@ const Pause = (() => {
 
   // Startsiden til et spill: tittel, spillere, regler og startknapp.
   // innhold(element) kan tegne egne valg i stedet for reglene, og gi tilbake en tekst hvis noe mangler.
-  function startside(el, { navn, tekst, regler = [], min = 2, innhold, start }) {
-    el.innerHTML = `<a class="tilbake" href="../../index.html">Alle spill</a>
+  function startside(el, { navn, tekst, regler = [], min = 2, innhold, start, tilbake = '../../index.html' }) {
+    el.innerHTML = `<a class="tilbake" href="${tilbake}">Alle spill</a>
       <header class="hode"><div><h1 tabindex="-1">${navn}</h1><p>${tekst}</p></div><img src="ikon.svg" alt=""></header>
       <div class="oppsett"><section><h2>Spillere</h2><div class="hvem"></div></section>
       <section class="regler"><h2>Slik spiller dere</h2><ol>${regler.map(r => `<li>${r}</li>`).join('')}</ol></section>

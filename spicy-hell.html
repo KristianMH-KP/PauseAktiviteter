@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f2a44">
+<title>Spicy Hell</title>
+<link rel="icon" href="spill/imposter/ikon.svg">
+<link rel="stylesheet" href="felles/pause.css">
+<style>
+/* En meny uten valg: bare tittel, litt tekst og en knapp som velger spillet for dere. */
+.helvete{display:grid;grid-template-rows:auto 1fr;min-height:100svh}
+.helvete-midt{display:grid;align-content:center;justify-items:center;gap:28px;padding-block:24px 64px;text-align:center}
+.helvete-midt .glitch{font-size:clamp(52px,13vw,128px);font-weight:800;line-height:1;letter-spacing:-.02em;color:#fff}
+.helvete-midt p{max-width:30ch;font-size:20px}
+.helvete-midt .stor{width:min(100%,320px);min-height:68px;font-size:22px;letter-spacing:.2em}
+.helvete-midt .fakta{color:var(--rosa);font-size:16px}
+.klar{display:grid;justify-items:center;gap:28px;width:100%}
+.advarsel{display:grid;justify-items:center;gap:16px;max-width:460px;padding:28px 24px;border:2px solid var(--mauve);background:var(--natt)}
+.advarsel b{padding:4px 12px;background:var(--plomme);color:#fff;font-size:28px;font-weight:800}
+.helvete-midt .advarsel p{font-size:17px}
+</style>
+</head>
+<body>
+<main class="helvete side">
+  <a class="tilbake" href="index.html">Alle spill</a>
+  <div class="helvete-midt">
+    <h1 class="glitch" data-glitch="Spicy Hell">Spicy Hell</h1>
+    <div class="advarsel" id="advarsel">
+      <b>18+</b>
+      <p>Alle spillene her har voksent innhold: grove temaer, fyll, drama og ting som ikke passer for alle. Bare for dere som er over 18.</p>
+      <button class="knapp" id="voksen">Alle her er over 18</button>
+    </div>
+    <div class="klar" id="klar" hidden>
+      <p>Ingen meny. Ingen angring. Trykk start, så velger vi et 18+-spill for dere.</p>
+      <button class="knapp stor" id="start">Start</button>
+      <p class="fakta" id="fakta"></p>
+    </div>
+  </div>
+</main>
+<script src="felles/pause.js"></script>
+<script src="spill/liste.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const start = $('start');
+  // Spør om alder én gang per besøk.
+  const ALDER = 'pauseaktiviteter.over18';
+  const vis = () => { $('advarsel').hidden = true; $('klar').hidden = false; };
+  try { if (sessionStorage.getItem(ALDER)) vis(); } catch { /* spør igjen */ }
+  $('voksen').onclick = () => { try { sessionStorage.setItem(ALDER, '1'); } catch { /* går fint */ } vis(); start.focus(); };
+
+  // Bare 18+-spillene, og bare dem dere er mange nok til.
+  const mulige = SPICY.filter(s => s.min <= Pause.spillere().length);
+  const minst = Math.min(...SPICY.map(s => s.min));
+  if (!mulige.length) {
+    start.disabled = true;
+    $('fakta').textContent = `Dere må være minst ${minst}. Legg til spillere på forsiden.`;
+  } else {
+    $('fakta').textContent = `${mulige.length} spill i potten, ${Pause.spillere().length} spillere`;
+  }
+  start.onclick = async () => {
+    start.disabled = true;
+    const spill = Pause.trekk(mulige);
+    await Pause.laster(null, 1500);
+    location.href = spill.adresse || `spill/${spill.id}/index.html`;
+  };
+  // Knappen må virke igjen hvis noen går tilbake til denne siden.
+  addEventListener('pageshow', () => { start.disabled = !mulige.length; });
+}
+</script>
+</body>
+</html>

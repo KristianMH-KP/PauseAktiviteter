@@ -3,29 +3,34 @@
   const el = document.getElementById('spill');
 
   // ---------- Innstillinger ----------
-  const valg = { antall: 1, hjelp: 'hint', minutter: 3, av: [], ...lager.hent('imposter.valg', {}) };
+  // Fra Spicy Hell (?spicy) er dette et eget spill: egne temaer fra ord-spicy.js, egne valg og egne poeng.
+  const SPICY = new URLSearchParams(location.search).has('spicy');
+  const NOKKEL = SPICY ? 'imposter-spicy' : 'imposter';
+  const valg = { antall: 1, hjelp: 'hint', minutter: 3, av: [], ...lager.hent(`${NOKKEL}.valg`, {}) };
   const EGNE = 'Egne ord';
   const egneOrd = () => EgneOrd.liste().map(o => ({ ...o, kategori: EGNE }));
-  const ordI = tema => (tema === EGNE ? egneOrd() : ORD[tema]);
-  const temaer = () => [...(EgneOrd.liste().length ? [EGNE] : []), ...Object.keys(ORD)];
+  const ordI = tema => (tema === EGNE ? egneOrd() : ORD_SPICY[tema] || ORD[tema]);
+  const temaer = () => (SPICY
+    ? [...Object.keys(ORD_SPICY), ...Object.keys(ORD).filter(t => t.includes('18+'))]
+    : [...(EgneOrd.liste().length ? [EGNE] : []), ...Object.keys(ORD)]);
   const valgteTemaer = () => temaer().filter(t => !valg.av.includes(t)); // nye temaer er på fra start
   const maksImpostere = () => Math.max(1, Math.min(3, Math.floor((Pause.spillere().length - 1) / 2)));
 
   // ---------- Runden ----------
   // Ligger i sessionStorage, så runden overlever at telefonen laster siden på nytt.
-  const RUNDE = 'pauseaktiviteter.imposter.runde2';
+  const RUNDE = `pauseaktiviteter.imposter.runde2${SPICY ? '.spicy' : ''}`; // 18+-runder holdes for seg
   let r = null;
   try { r = JSON.parse(sessionStorage.getItem(RUNDE)); } catch { /* start på nytt */ }
   const husk = () => { try { sessionStorage.setItem(RUNDE, JSON.stringify(r)); } catch { /* går fint */ } };
 
   function nyRunde() {
     const spillere = Pause.spillere();
-    const brukt = lager.hent('imposter.brukt', []);
+    const brukt = lager.hent(`${NOKKEL}.brukt`, []);
     const alle = valgteTemaer().map(ordI);
     const ubrukt = alle.map(liste => liste.filter(o => !brukt.includes(o.ord))).filter(liste => liste.length);
     // Trekk tema først, så små temaer kommer like ofte som store. Er alt brukt, begynner vi på nytt.
     const { ord, hint, kategori } = trekk(trekk(ubrukt.length ? ubrukt : alle));
-    lager.sett('imposter.brukt', ubrukt.length ? [...brukt, ord] : [ord]);
+    lager.sett(`${NOKKEL}.brukt`, ubrukt.length ? [...brukt, ord] : [ord]);
     r = {
       fase: 'bok', nr: 0, ord, hint, kategori, spillere,
       hjelp: valg.hjelp, minutter: valg.minutter,
@@ -36,14 +41,14 @@
   }
 
   function avslutt(imposterVant) {
-    const poeng = lager.hent('imposter.poeng', {});
+    const poeng = lager.hent(`${NOKKEL}.poeng`, {});
     r.fikk = {};
     for (const { id } of r.spillere) {
       const imposter = r.impostere.includes(id);
       r.fikk[id] = imposter === imposterVant ? (imposter ? 2 : 1) : 0;
       poeng[id] = (poeng[id] || 0) + r.fikk[id];
     }
-    lager.sett('imposter.poeng', poeng);
+    lager.sett(`${NOKKEL}.poeng`, poeng);
     r.imposterVant = imposterVant;
     r.fase = 'resultat';
   }
@@ -116,7 +121,7 @@
       const vinner = r.imposterVant ? (flere() ? 'Imposterne vant' : 'Imposteren vant') : 'Gruppa vant';
       return `<h1 tabindex="-1">${vinner}!</h1>${avslort()}<p>Ordet var <b>${trygg(r.ord)}</b>.</p>
         <button class="knapp stor" data-gjor="start">Ny runde</button>
-        ${Pause.tavle(r.spillere, lager.hent('imposter.poeng', {}), r.fikk)}
+        ${Pause.tavle(r.spillere, lager.hent(`${NOKKEL}.poeng`, {}), r.fikk)}
         <div class="to"><button class="knapp" data-gjor="avbryt">Endre oppsett</button><button class="knapp" data-gjor="nullstill">Nullstill poeng</button></div>`;
     },
   };
@@ -132,7 +137,7 @@
       ${gruppe(maks > 1 ? 'Antall impostere' : 'Antall impostere (to er mulig fra fem spillere)', 'antall', [1, 2, 3].slice(0, maks).map(n => [n, n]))}
       ${gruppe('Hva får imposteren vite?', 'hjelp', [['hint', 'Hintord'], ['kategori', 'Bare temaet'], ['ingen', 'Ingenting']])}
       ${gruppe('Tid til å prate', 'minutter', [[0, 'Ingen grense'], [2, '2 min'], [3, '3 min'], [5, '5 min']])}
-      ${gruppe(`Temaer (${valgteTemaer().flatMap(ordI).length} ord)`, 'tema', temaer().map(t => [t, t]))}
+      ${temaer().length ? gruppe(`Temaer (${valgteTemaer().flatMap(ordI).length} ord)`, 'tema', temaer().map(t => [t, t])) : '<p>Ingen temaer ennå. Legg dem til i felles/ord-spicy.js.</p>'}
       <div class="valg"><button data-alle="1">Velg alle</button><button data-alle="0">Fjern alle</button></div>`;
     return valgteTemaer().length ? '' : 'Velg minst ett tema';
   }
@@ -140,10 +145,12 @@
   let oppdaterOppsett;
   function tegnOppsett() {
     oppdaterOppsett = Pause.startside(el, {
-      navn: 'Imposter', min: 3, innhold: tegnValg,
+      navn: SPICY ? 'Imposter 18+' : 'Imposter', min: 3, innhold: tegnValg,
+      ...(SPICY && { tilbake: '../../spicy-hell.html' }),
       tekst: 'Alle får samme hemmelige ord, unntatt imposteren. Finn ut hvem som bløffer.',
       start() { nyRunde(); tegn(); scrollTo(0, 0); },
     });
+    if (SPICY) return; // egne ord hører til vanlig Imposter
     const egne = document.createElement('section');
     egne.className = 'egne';
     el.append(egne);
@@ -186,7 +193,7 @@
     },
     riktig() { avslutt(true); },
     feil() { avslutt(false); },
-    nullstill() { lager.sett('imposter.poeng', {}); r.fikk = {}; },
+    nullstill() { lager.sett(`${NOKKEL}.poeng`, {}); r.fikk = {}; },
   };
 
   el.addEventListener('click', e => {
@@ -205,12 +212,12 @@
       const v = JSON.parse(verdi);
       if (felt !== 'tema') valg[felt] = v;
       else valg.av = valg.av.includes(v) ? valg.av.filter(t => t !== v) : [...valg.av, v];
-      lager.sett('imposter.valg', valg);
+      lager.sett(`${NOKKEL}.valg`, valg);
       oppdaterOppsett();
       [...el.querySelectorAll(`[data-felt="${felt}"]`)].find(b => b.dataset.verdi === verdi)?.focus();
     } else if (alle) {
       valg.av = alle === '1' ? [] : temaer();
-      lager.sett('imposter.valg', valg);
+      lager.sett(`${NOKKEL}.valg`, valg);
       oppdaterOppsett();
       el.querySelector(`[data-alle="${alle}"]`).focus();
     } else if (mistenk) {

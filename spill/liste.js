@@ -5,3 +5,9 @@ const SPILL = [
   { id: 'pekeleken', navn: 'Pekeleken', tekst: 'Hvem kommer for sent i sin egen bursdag? Tell til tre og pek.', min: 3, maks: 12, tid: '5 min' },
   { id: 'kjappe-ord', navn: 'Kjappe ord', tekst: 'Forklar så mange ord du klarer på ett minutt. De andre gjetter.', min: 2, maks: 12, tid: '1 min hver' },
 ];
+
+/* Spillene i Spicy Hell. Alt her er 18+. */
+const SPICY = [
+  { id: 'sant-eller-bloff', navn: 'Sant eller bløff', min: 3 },
+  { id: 'imposter', navn: 'Imposter 18+', min: 3, adresse: 'spill/imposter/index.html?spicy' },
+];
