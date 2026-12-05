@@ -1,5 +1,7 @@
 # Pauseaktiviteter
 
+WARNING GAME IS 18+
+
 En samling spill du kan spille med vennene dine på én telefon. 
 (Ansvarsfraskrivelse; Denne koden er KI generert + menneskelig tillsyn)
 
