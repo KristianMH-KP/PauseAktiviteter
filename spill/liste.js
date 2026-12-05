@@ -9,6 +9,7 @@ const SPILL = [
 /* Spillene i Spicy Hell. Alt her er 18+. */
 const SPICY = [
   { id: 'sant-eller-bloff', navn: 'Sant eller bløff', min: 3 },
+  { id: 'hvem-skrev', navn: 'Hvem skrev det?', min: 3 },
   { id: 'mimelek', navn: 'Mimeleken', min: 3 },
   { id: 'imposter', navn: 'Imposter 18+', min: 3, adresse: 'spill/imposter/index.html?spicy' },
 ];
